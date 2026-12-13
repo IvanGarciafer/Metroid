@@ -160,6 +160,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ad2ce6a310f1084ca08999646333e3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PowerUpController
+  sonidoPowerUp: {fileID: 8300000, guid: 679981a40d6231749be1d4477d1d6edc, type: 3}
 --- !u!58 &6929229065292648882
 CircleCollider2D:
   m_ObjectHideFlags: 0

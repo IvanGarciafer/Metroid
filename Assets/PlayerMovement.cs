@@ -4,6 +4,10 @@ using UnityEngine.SceneManagement;
 
 public class PlayerMovement : MonoBehaviour
 {
+    public AudioClip sonidoSalto;
+    public AudioClip sonidoDisparo;
+    public AudioClip sonidoGolpe;
+    private AudioSource audioSource;
     private Animator animator;
     [SerializeField] private float speed = 5f; // velocidad del personaje
     private int direccion; // direccion del personaje
@@ -16,16 +20,20 @@ public class PlayerMovement : MonoBehaviour
 
     private Collider2D col; // referencia al componente Collider2D del personaje
 
+    public GameObject GameOverUI; // referencia al objeto Game Over UI para mostrarlo cuando el jugador pierda todas sus vidas
+
 
     private bool hacerVulnerable = false; // variable para controlar si el personaje es vulnerable o no
 
     public DatosJuego datosJuego; // referencia al script DatosJuego para acceder a las vidas y puntuación del jugador
 
+    public GameObject balaPrefab; // prefab de la bala que el personaje disparará 
     void Awake() // se llama cuando el script se carga por primera vez solo los componentes que se encuentran en el mismo GameObject pueden ser accedidos
     {
         rb = GetComponent<Rigidbody2D>(); // obtener referencia al componente Rigidbody2D del personaje
         col = GetComponent<Collider2D>(); // obtener referencia al componente Collider2D del personaje
-        animator = GetComponentInChildren<Animator>();
+        animator = GetComponentInChildren<Animator>(); // obtener referencia al componente Animator del hijo del personaje
+        audioSource = GetComponent<AudioSource>(); // obtener referencia al componente AudioSource del personaje
 
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -48,7 +56,7 @@ public class PlayerMovement : MonoBehaviour
         animator.SetBool("Running", direccion != 0);
     }
 
-    
+
 
 
     bool isGrounded() // función para verificar si el personaje está en el suelo
@@ -86,7 +94,18 @@ public class PlayerMovement : MonoBehaviour
             }
             if (teclado.spaceKey.wasPressedThisFrame && isGrounded())
             {
+                audioSource.PlayOneShot(sonidoSalto);
                 rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse); // aplicar fuerza hacia arriba para saltar
+            }
+            if (teclado.fKey.wasPressedThisFrame)
+            {
+                audioSource.PlayOneShot(sonidoDisparo);
+                int dir = spriteRenderer.flipX ? -1 : 1; // -1 si mira a la izquierda, 1 si mira a la derecha
+                Vector3 pos = transform.position + new Vector3(dir * 0.5f, 0, 0); // aparece un poco por delante
+                GameObject bala = Instantiate(balaPrefab, pos, Quaternion.identity);
+                bala.GetComponent<Bala>().Disparar(dir);
+                animator.SetTrigger("Disparar"); // ← añadir
+
             }
 
         }
@@ -96,19 +115,19 @@ public class PlayerMovement : MonoBehaviour
 
     }
 
-      public void decrementarVidas()
+    public void decrementarVidas()
     {
         if (!hacerVulnerable) // si el personaje no es vulnerable
         {
-           
+            audioSource.PlayOneShot(sonidoGolpe);
             datosJuego.vidas--; // decrementar la cantidad de vidas del jugador
             Debug.Log("Vidas restantes: " + datosJuego.vidas);
-              spriteRenderer.color = Color.red; // cambiar el color del sprite a rojo para indicar que el personaje ha muerto
-              hacerVulnerable = true; // establecer el personaje como vulnerable
+            spriteRenderer.color = Color.red; // cambiar el color del sprite a rojo para indicar que el personaje ha muerto
+            hacerVulnerable = true; // establecer el personaje como vulnerable
             Invoke("HacerVulnerable", 1f); // llamar a la función H
             if (datosJuego.vidas <= 0) // si el personaje no tiene vidas restantes
             {
-              
+
                 finDeJuego(); // llamar a la función finDeJuego()
             }
             datosJuego.actualizarVidas(datosJuego.vidas); // actualizar las vidas en la interfaz de usuario
@@ -122,10 +141,13 @@ public class PlayerMovement : MonoBehaviour
         spriteRenderer.color = Color.white; // cambiar el color del sprite a blanco para indicar que es vulnerable
     }
 
-    void finDeJuego() // función para manejar el fin del juego
+    void finDeJuego()
     {
-        SceneManager.LoadScene("Creditos"); // cargar la escena de Game Over
+        datosJuego.hudController.SetPuntosFinales(datosJuego.puntuacion);  // actualizar la puntuación final en la interfaz de usuario
+        GameOverUI.SetActive(true); // mostrar el objeto Game Over UI
+        Time.timeScale = 0f; // pausar el juego
     }
+
 }
 
 

@@ -1,11 +1,16 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class HUDController : MonoBehaviour
 {
 
     public TextMeshProUGUI vidasText; // referencia al componente TextMesh para mostrar las vidas del jugador
     public TextMeshProUGUI puntuacionText; // referencia al componente TextMesh para mostrar la puntuación
+
+    public TextMeshProUGUI PuntosFinal; // referencia al script PuntosFinales para mostrar la puntuación final del jugador al final del juego
+
+    public Image[] iconosVidas; // referencia a los iconos de las vidas del jugador
 
     public TextMeshProUGUI tiempoText; // referencia al componente TextMesh para mostrar el mensaje de fin de juego
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -20,10 +25,19 @@ public class HUDController : MonoBehaviour
         
     }
 
-    public void SetVidas(int vidas) // función para actualizar el texto de las vidas del jugador
+    public void SetPuntosFinales(int puntos)
+{
+    PuntosFinal.text = "Puntuación final: " + puntos;
+}
+   
+
+public void SetVidas(int vidas)
+{
+    for (int i = 0; i < iconosVidas.Length; i++)
     {
-        vidasText.text = "Vidas: " + vidas.ToString(); // actualizar el texto de las vidas del jugador
+        iconosVidas[i].enabled = i < vidas; // muestra solo tantos corazones como vidas
     }
+}
 
     public void SetPuntuacion(int puntuacion) // función para actualizar el texto de la puntuación del jugador
     {

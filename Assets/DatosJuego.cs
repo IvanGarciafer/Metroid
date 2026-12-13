@@ -10,16 +10,19 @@ public class DatosJuego : MonoBehaviour
 
 
     private int tiempoRestante = 60; // tiempo restante en segundos
+    private int powerupsRestantes;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        Time.timeScale = 1f; // asegurarse de que el tiempo del juego esté en 1 al iniciar la escena
         puntuacion = 0;
         hudController = FindFirstObjectByType<HUDController>();
         hudController.SetVidas(vidas); // actualizar las vidas en la interfaz de usuario
-        hudController.SetPuntuacion(GameObject.FindGameObjectsWithTag("powerup").Length); // actualizar la puntuación en la interfaz de usuario
-        hudController.SetTiempo(tiempoRestante); // actualizar el tiempo en la interfaz de usuario
+        Debug.Log("Powerups encontrados: " + powerupsRestantes);
+       powerupsRestantes = GameObject.FindGameObjectsWithTag("powerup").Length;
+        hudController.SetPuntuacion(powerupsRestantes); // ← añadir
         hudController.SetTiempo(tiempoRestante); // actualizar el tiempo en la interfaz de usuario
         InvokeRepeating(nameof(actualizarTiempo), 1f, 1f);
     }
@@ -36,11 +39,16 @@ public class DatosJuego : MonoBehaviour
         Debug.Log("Puntuación actual: " + puntuacion);
          
     }
+public void powerupRecogido()
+{
+    powerupsRestantes--;
+    hudController.SetPuntuacion(powerupsRestantes);
 
-    public void actualizarpuntos(int puntos)
+    if (powerupsRestantes <= 0)
     {
-       hudController.SetPuntuacion(puntos); // actualizar la puntuación en la interfaz de usuario
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1); // carga el siguiente nivel
     }
+}
 
     public void actualizarVidas(int vidas)
     {
@@ -49,7 +57,7 @@ public class DatosJuego : MonoBehaviour
     }
 
     public void actualizarTiempo()
-{
+    {
     tiempoRestante--;
     hudController.SetTiempo(tiempoRestante);
 
@@ -58,7 +66,9 @@ public class DatosJuego : MonoBehaviour
         SceneManager.LoadScene("Creditos"); // cargar la escena de Game Over
     }
        
-}
+    }
+
+ 
 
     
 }
